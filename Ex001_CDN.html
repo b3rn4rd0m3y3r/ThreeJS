@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teste Three.js</title>
+<style>
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    overflow: hidden;
+    background: #202838;
+    font-family: Arial;
+}
+#info {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    color: white;
+    z-index: 10;
+    padding: 12px;
+    background: #0008;
+}
+#error {
+    color: #ff7777;
+    white-space: pre-wrap;
+}
+canvas { display: block; }
+</style>
+</head>
+<body>
+
+<div id="info">
+    <strong>Three.js - Teste de renderização 3D</strong>
+    <div id="status">Carregando...</div>
+    <div id="error"></div>
+</div>
+
+<script type="module">
+
+async function iniciar() {
+    try {
+        // Carrega Three.js
+        const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.182.0/build/three.module.js');
+		//import * as THREE from './three.module.js';
+        // Cria a cena
+        const cena = new THREE.Scene();
+        cena.background = new THREE.Color(0x202838);
+        // Cria a câmera
+        const camera = new THREE.PerspectiveCamera(
+            60,
+            window.innerWidth / window.innerHeight,
+            0.1,
+            100
+        );
+        camera.position.set(4, 3, 5);
+        camera.lookAt(0, 0, 0);
+        // Cria o renderizador
+        const renderer = new THREE.WebGLRenderer({
+            antialias: true
+        });
+        renderer.setSize(
+            window.innerWidth,
+            window.innerHeight
+        );
+        renderer.setPixelRatio(
+            Math.min(window.devicePixelRatio, 2)
+        );
+        document.body.appendChild(renderer.domElement);
+        // Geometria do cubo
+        const geometria = new THREE.BoxGeometry(2, 2, 2);
+        // Material
+        const material = new THREE.MeshNormalMaterial();
+        // Cria o objeto
+        const cubo = new THREE.Mesh(
+            geometria,
+            material
+        );
+        cena.add(cubo);
+        // Grade
+        const grade = new THREE.GridHelper(10, 10);
+        grade.position.y = -1.5;
+        cena.add(grade);
+        // Informa que carregou
+        document.getElementById('status').textContent =
+            'Three.js carregado!';
+        // Animação
+        function animar() {
+            requestAnimationFrame(animar);
+            cubo.rotation.x += 0.005;
+            cubo.rotation.y += 0.01;
+            renderer.render(cena, camera);
+        }
+        animar();
+        // Redimensionamento
+        window.addEventListener('resize', () => {
+            camera.aspect =
+                window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(
+                window.innerWidth,
+                window.innerHeight
+            );
+        });
+    } catch (erro) {
+        document.getElementById('status').textContent =
+            'Falha ao iniciar Three.js';
+        document.getElementById('error').textContent =
+            erro.stack || erro.message;
+        console.error(erro);
+    }
+}
+
+iniciar();
+
+</script>
+</body>
+</html>
